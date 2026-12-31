@@ -39,7 +39,7 @@ header>div{display:flex;justify-content:space-between;align-items:center}h1{font
 .sets{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .set{flex:1;min-height:48px;border-radius:10px;border:1.5px solid var(--line);background:none;font-weight:700}
 .set[aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:var(--on)}
-.kg{display:flex;align-items:center;gap:6px}.kg button{width:44px;height:44px;border-radius:10px;border:1.5px solid var(--line);background:none;font-size:20px;font-weight:700}
+.kg{display:flex;align-items:center;gap:6px;flex:none}.kg button{width:44px;height:44px;border-radius:10px;border:1.5px solid var(--line);background:none;font-size:20px;font-weight:700}
 .kg input{width:68px;height:44px;text-align:center;border:1.5px solid var(--line);border-radius:10px;background:none;font-weight:700;font-size:17px}
 .nm{background:none;border:0;padding:4px 0;text-align:left;font-weight:700;font-size:18px;line-height:1.25}
 .cue{margin-top:8px;padding-top:10px;border-top:1px solid var(--line)}
@@ -68,7 +68,7 @@ dialog{border:0;border-radius:18px;background:var(--card);color:var(--ink);paddi
 <script>{
 /* ---------- WORKOUTS: edit here ----------
    id:[name, sets, target, how-to, options]
-   options: nokg = no weight box, unit = replaces "reps" */
+   options: nokg = no weight box, unit = replaces "reps", side = each side, rest = shorter rest in seconds */
 const EX={
  warm:["Warm-up",1,5,"Bike or treadmill, easy pace. Add some arm circles and shoulder blade squeezes on upper-body days.",{nokg:1,unit:"min"}],
  press:["Shoulder press machine",3,15,"Back on the pad, ribs down. Press without arching or shrugging."],
@@ -82,26 +82,31 @@ const EX={
  curl:["Bicep curl",3,15,"Light to start. Elbows still, slow on the way down."],
  chest:["Chest press machine",3,15,"Handles at mid-chest, shoulders back and down. Don't let your elbows travel far behind you."],
  inc:["Incline chest press",3,15,"Slight incline. Elbows about 45 degrees from your sides."],
- fly:["Pec deck",3,15,"Soft elbows. Only open as far as feels easy at the front of the shoulder."],
+ fly:["Chest fly machine",3,15,"Soft elbows. Start light, and only open as far as feels easy at the front of the shoulder."],
  pushup:["Press-ups",3,15,"Straight line from head to heel. Hands on a bench if you need it easier.",{nokg:1}],
  tri:["Triceps pushdown",3,15,"Elbows pinned to your sides, straighten fully, slow return."],
- plank:["Plank",3,40,"Forearms down, squeeze your glutes, keep breathing.",{nokg:1,unit:"sec"}],
- dead:["Dead bug",3,15,"Each side. Lower back stays pressed to the floor.",{nokg:1,side:1}],
- pallof:["Pallof press",3,15,"Each side. Press the cable straight out and don't let it turn you.",{side:1}],
- crunch:["Abdominal crunch machine",3,15,"Curl your ribs to your hips. Don't pull with your arms."],
- knee:["Hanging knee raise",3,15,"No swing. Curl the pelvis up at the top.",{nokg:1}],
+ plank:["Plank",3,40,"Forearms down, squeeze your glutes, keep breathing.",{nokg:1,unit:"sec",rest:45}],
+ side:["Side plank",3,25,"Each side, on your forearm. Elbow under the shoulder, hips high. Drop your knees to make it easier.",{nokg:1,unit:"sec",side:1,rest:45}],
+ rev:["Reverse crunch",3,15,"On your back, knees bent. Curl your hips off the floor, then lower slowly without swinging.",{nokg:1,rest:45}],
+ dead:["Dead bug",3,15,"Each side. Lower back stays pressed to the floor.",{nokg:1,side:1,rest:45}],
+ pallof:["Pallof press",3,15,"Each side. Press the cable straight out and don't let it turn you.",{side:1,rest:60}],
+ crunch:["Abdominal crunch machine",3,15,"Curl your ribs to your hips. Don't pull with your arms.",{rest:60}],
+ knee:["Hanging knee raise",3,15,"No swing. Curl the pelvis up at the top.",{nokg:1,rest:60}],
  leg:["Leg press",3,15,"Feet hip-width. Push through the heels, stop short of locking out."],
- ham:["Seated leg curl",3,15,"Smooth pull, slow return."],
- abd:["Hip abductor",3,15,"Outwards. Sit tall, press the knees apart, slow return. Works the side glutes that keep your hips level when you run."],
+ ham:["Seated leg curl",3,15,"Smooth pull, slow return.",{rest:60}],
+ quad:["Leg extension",3,15,"Pause at the top, squeeze your quads, no swing.",{rest:60}],
+ abd:["Hip abductor, outwards",3,15,"Sit tall, press the knees apart, slow return. Works the side glutes.",{rest:30}],
+ abdl:["Hip abductor, sat forwards",3,15,"Outwards. Lean forward from your hips with a flat back, then press the knees apart. Hits the glutes harder.",{rest:30}],
+ add:["Hip adductor, inwards",3,15,"Sit tall and squeeze the knees together with control.",{rest:30}],
  hip:["Hip thrust machine",3,15,"Drive through the heels, ribs down, pause at the top."],
  calf:["Calf raise, slow lower",3,15,"Up on two feet, then three seconds down. Good for the Achilles."]};
 /* Every list is sized for 30 to 45 minutes including warm-up: 12 to 15 sets of 15.
    safe = arm-friendly list, full = everything. The cycle runs in this order and repeats. */
 const W=[
- {id:"chest",name:"Chest",short:"Chest",safe:["warm","chest","inc","pushup","lat","tri"],full:["warm","chest","inc","fly","lat","tri"]},
- {id:"core",name:"Core",short:"Core",safe:["warm","plank","dead","pallof","crunch"],full:["warm","plank","dead","pallof","knee"]},
+ {id:"chest",name:"Chest",short:"Chest",safe:["warm","chest","inc","fly","pushup","tri"],full:["warm","chest","inc","fly","pushup","tri"]},
+ {id:"core",name:"Core",short:"Core",safe:["warm","plank","dead","side","rev","pallof","crunch"],full:["warm","plank","dead","side","rev","pallof","knee"]},
  {id:"sb",name:"Shoulders & back",short:"Back",safe:["warm","lat","rear","stra","rot","back"],full:["warm","press","pulld","row","lat","curl"]},
- {id:"legs",name:"Legs",short:"Legs",safe:["warm","hip","leg","ham","abd","calf"],full:["warm","hip","leg","ham","abd","calf"]}];
+ {id:"legs",name:"Legs",short:"Legs",safe:["warm","hip","leg","quad","ham","abd","abdl","add"],full:["warm","hip","leg","quad","ham","abd","abdl","add"]}];
 const DAYS=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],LONG=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
 /* ---------- storage ---------- */
 const KEY="strength-cycle-v1",fresh=()=>({v:1,log:[],next:0,days:[0,1,2,3,4],wk:{},easy:true,rest:90,kg:{},active:null});
@@ -123,7 +128,8 @@ const list=i=>W[i][S.easy?"safe":"full"],plan=w=>S.wk[w]||S.days,sorted=()=>[...
 const vol=l=>l.x.reduce((a,e)=>a+(unit(e.id)==="reps"?e.n*e.r*e.kg:0),0),sets=l=>l.x.reduce((a,e)=>a+(e.id==="warm"?0:e.n),0);
 const last=id=>{for(const l of sorted()){const e=l.x.find(e=>e.id===id&&e.n);if(e)return e}};
 /* Estimate: 5 min warm-up, then 55 s a set plus rest; 45 s more where each side is separate. */
-const mins=i=>list(i).slice(1).reduce((a,x)=>a+EX[x][1]*((S.rest||75)+55+(EX[x][4]?.side?45:0))/60,5);
+const restFor=(id,d=0)=>Math.min(S.rest||d,EX[id][4]?.rest||999);
+const mins=i=>list(i).slice(1).reduce((a,x)=>a+EX[x][1]*(restFor(x,75)+55+(EX[x][4]?.side?45:0))/60,5);
 /* ---------- drawing ---------- */
 function body(id){
  const on={chest:["c"],core:["m"],sb:["s","b"],legs:["l"]}[id],f=k=>on.includes(k)?"var(--hot)":"var(--body)",r=(x,y,w,h,k,q=6)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${f(k)}"/>`;
@@ -165,10 +171,10 @@ function prog(){
  <section class="card"><h3>Workouts per week</h3><div class="bars">${ws.map((x,i)=>`<div><b>${c[i]}</b><i style="height:${c[i]/mx*92}px"></i>${day(x).getDate()}<br>${day(x).toLocaleDateString("en-GB",{month:"short"}).slice(0,3)}</div>`).join("")}</div></section>
  <section class="card"><h3>Your lifts</h3>${lifts.length?lifts.map(([id,v])=>`<div class="lift"><span>${EX[id][0]}</span>${spark(v)}<b>${num(v.at(-1))} kg</b></div>`).join(""):`<p class="mut" style="margin-top:4px">Add weights as you train and each lift gets a trend line.</p>`}</section>
  <section class="card"><h3>All workouts</h3><p class="mut">${log.length?pl(log.length,"workout")+". Tap one for the detail.":"None yet."}</p></section>${log.map(feed).join("")}`}
-function settings(){return`<section class="card" style="margin-top:0"><h3>Arm-friendly mode</h3><p class="mut" style="margin-top:4px">Leaves out curls, rows, pulldowns, overhead presses, pec deck and hanging. Turn it off when you're ready to bring them back.</p><div class="seg" style="grid-template-columns:1fr 1fr">${[[1,"On"],[0,"Off"]].map(([v,n])=>`<button data-a="easy" data-v="${v}" aria-pressed="${S.easy===!!v}">${n}</button>`).join("")}</div>
+function settings(){return`<section class="card" style="margin-top:0"><h3>Arm-friendly mode</h3><p class="mut" style="margin-top:4px">Leaves out curls, rows, pulldowns, overhead presses and hanging. Turn it off when you're ready to bring them back.</p><div class="seg" style="grid-template-columns:1fr 1fr">${[[1,"On"],[0,"Off"]].map(([v,n])=>`<button data-a="easy" data-v="${v}" aria-pressed="${S.easy===!!v}">${n}</button>`).join("")}</div>
  ${S.easy?`<p style="margin-top:14px;font-weight:600">If anything hurts, stop and tap Skip this today.</p>`:""}</section>
  <section class="card"><h3>Usual training days</h3><p class="mut" style="margin-top:4px">${pl(S.days.length,"day")} a week. Change a single week from the Train tab.</p><div class="seg seven">${DAYS.map((d,i)=>`<button data-a="usual" data-v="${i}" aria-pressed="${S.days.includes(i)}" aria-label="${LONG[i]}">${d}</button>`).join("")}</div></section>
- <section class="card"><h3>Rest timer</h3><p class="mut" style="margin-top:4px">Silent, so your music keeps playing. Either setting keeps workouts to 30 to 45 minutes.</p><div class="seg" style="grid-template-columns:repeat(3,1fr)">${[0,75,90].map(n=>`<button data-a="rest" data-v="${n}" aria-pressed="${S.rest===n}">${n?n+"s":"Off"}</button>`).join("")}</div></section>
+ <section class="card"><h3>Rest timer</h3><p class="mut" style="margin-top:4px">Silent, so your music keeps playing. Core and smaller leg machines use a shorter rest, to keep workouts to 45 minutes.</p><div class="seg" style="grid-template-columns:repeat(3,1fr)">${[0,75,90].map(n=>`<button data-a="rest" data-v="${n}" aria-pressed="${S.rest===n}">${n?n+"s":"Off"}</button>`).join("")}</div></section>
  <section class="card"><h3>Back up</h3><p class="mut" style="margin-top:4px">Your log lives only on this phone. Copy it somewhere safe, or paste a backup to restore.</p><textarea id="bk" rows="3" aria-label="Backup text" placeholder="Paste a backup here"></textarea><button class="btn" data-a="copy">Copy my backup</button><button class="link" data-a="restore">Restore from the box above</button></section>`}
 const clock=()=>{$("clock").textContent=S.active&&tab==="home"?Math.max(0,Math.floor((Date.now()-S.active.s)/6e4))+" of 45 min":""};
 function render(){$("ttl").textContent=tab==="home"?S.active?"In progress":"Strength":tab==="prog"?"Progress":"Settings";$("main").innerHTML={home,prog,set:settings}[tab]();clock();
@@ -191,7 +197,7 @@ const A={
  easy(d){S.easy=d.v==="1"},rest(d){S.rest=+d.v},open(d){open=open===d.v?null:d.v},
  off(d){(S.active.off??=[]).push(d.v);open=null},on(d){S.active.off=S.active.off.filter(x=>x!==d.v)},
  kg(d){setkg(d.v,(+(S.active.kg[d.v]??S.kg[d.v])||0)+ +d.n)},
- set(d){const t=S.active.t[d.v]??=[],i=+d.i;t[i]=t[i]?0:1;if(t[i]&&d.v!=="warm")run(S.rest);wake()},
+ set(d){const t=S.active.t[d.v]??=[],i=+d.i;t[i]=t[i]?0:1;if(t[i]&&d.v!=="warm")run(restFor(d.v));wake()},
  finish(){const a=S.active,x=list(a.w).filter(i=>!a.off?.includes(i)).map(id=>{const n=(a.t[id]||[]).filter(Boolean).length,kg=nokg(id)?0:+(a.kg[id]??S.kg[id])||0;return{id,n,r:EX[id][2],kg,all:n===EX[id][1]}}).filter(e=>e.n);
   const best=x.filter(e=>{const old=S.log.flatMap(l=>l.x.filter(o=>o.id===e.id).map(o=>o.kg));return e.kg&&old.length&&e.kg>Math.max(...old)});
   x.forEach(e=>{if(e.kg)S.kg[e.id]=e.kg});const took=Math.round((Date.now()-a.s)/6e4),l={t:Date.now(),d:iso(new Date(a.s)),w:a.w,m:took>240?0:Math.max(1,took),x};
